@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block body %}<h1 class="h4">{{a.subject}}, unit {{a.unit}}: <span class="badge bg-{{'success' if a.passed else 'danger'}}">{{'Pass' if a.passed else 'Fail'}}</span></h1>
+<div class="card p-3 mb-3">Total questions: {{a.total}}<br>Correct: {{a.correct}}<br>Incorrect: {{a.total-a.correct-a.skipped}}<br>Unanswered: {{a.skipped}}<br>Marks: {{a.correct}} / {{a.total}}<br>Percentage: {{a.percent}}%<br>Time taken: {{(a.submitted-a.started)|int}} seconds</div>
+{% for r in rows %}<div class="card p-3 mb-2"><b>{{loop.index}}. {{r.text}}</b><div>Selected: {{r[r.selected] if r.selected else 'Not answered'}}</div><div class="text-success">Correct answer: {{r[r.answer]}}</div><small>{{r.explanation}}</small></div>{% endfor %}{% endblock %}

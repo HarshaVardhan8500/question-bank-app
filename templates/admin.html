@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<div class="row g-2 mb-3">{% for k,v in stats.items() %}<div class="col-6 col-lg-3"><div class="card p-3">{{k}}<b class="h3">{{v}}</b></div></div>{% endfor %}</div>
+<div class="row g-2 mb-3"><div class="col-md-6"><div class="card p-2"><canvas id="c1"></canvas></div></div><div class="col-md-6"><div class="card p-2"><canvas id="c2"></canvas></div></div></div><h2 class="h5">Recent attempts</h2>{% include "rows.html" %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><script>
+function draw(id,label,d){new Chart(document.getElementById(id),{type:'bar',data:{labels:d.map(x=>x[0]),datasets:[{label,data:d.map(x=>x[1]),backgroundColor:'#1d4ed8'}]},options:{scales:{y:{beginAtZero:true}}}})}
+draw('c1','Questions per subject',{{by_subject|tojson}});draw('c2','Average score (%)',{{perf|tojson}})</script>{% endblock %}

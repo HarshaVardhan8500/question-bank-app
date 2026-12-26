@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1 class="h4">Start a quiz</h1><form method="post" action="/quiz" class="card p-3" style="max-width:480px" onsubmit="this.go.disabled=true;this.go.textContent='Generating…'">{{token()}}
+<label>Subject<select id="s" class="form-select mb-2" required>{% for x in subjects %}<option value="{{x.id}}">{{x.name}}</option>{% endfor %}</select></label>
+<label>Unit<select id="u" name="unit" class="form-select mb-2" required></select></label>
+<label>Difficulty<select name="level" class="form-select mb-2">{% for l in levels+['Any'] %}<option>{{l}}</option>{% endfor %}</select></label>
+<label>Number of questions<input class="form-control mb-3" type="number" name="count" min="1" value="5" required></label><button name="go" class="btn btn-primary">Generate quiz</button></form>
+<script>const U={{units|tojson}};function fill(){u.replaceChildren(...U.filter(x=>x.sid==s.value).map(x=>new Option('Unit '+x.number,x.id)))}s.onchange=fill;fill()</script>{% endblock %}

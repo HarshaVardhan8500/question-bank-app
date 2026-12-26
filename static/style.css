@@ -1,0 +1,6 @@
+body{background:#f1f4f8;color:#14233b}
+.side{background:#123a7a;color:#fff;min-width:220px}
+.side a{display:block;color:#fff;padding:.4rem 0;text-decoration:none}
+.side a:hover{text-decoration:underline}
+.btn-primary{background:#1d4ed8}
+.opt{display:block;padding:.6rem;border:1px solid #d5dce6;border-radius:6px;margin-bottom:.5rem}

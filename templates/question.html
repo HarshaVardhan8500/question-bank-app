@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1 class="h4">Question</h1><form method="post" class="card p-3">{{token()}}
+<label>Subject and unit<select class="form-select mb-2" name="unit_id" required>{% for u in units %}<option value="{{u.id}}" {{'selected' if u.id|string==r.unit_id|string}}>{{u.name}}, unit {{u.number}}</option>{% endfor %}</select></label>
+<label>Question<textarea class="form-control mb-2" name="text" required>{{r.text}}</textarea></label>{% for k in 'abcd' %}<label>Option {{k|upper}}<input class="form-control mb-2" name="{{k}}" value="{{r[k]}}" required></label>{% endfor %}
+<label>Correct option<select class="form-select mb-2" name="answer">{% for k in 'abcd' %}<option value="{{k}}" {{'selected' if r.answer==k}}>{{k|upper}}</option>{% endfor %}</select></label>
+<label>Difficulty<select class="form-select mb-2" name="level">{% for l in levels %}<option {{'selected' if r.level==l}}>{{l}}</option>{% endfor %}</select></label>
+<label>Explanation (optional)<textarea class="form-control mb-3" name="explanation">{{r.explanation or ''}}</textarea></label><button class="btn btn-primary">Save question</button></form>{% endblock %}

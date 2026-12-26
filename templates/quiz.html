@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block body %}<div class="d-flex justify-content-between"><span id="prog"></span><b id="clock"></b></div><div class="progress my-2"><div id="bar" class="progress-bar"></div></div>
+<form id="f" method="post">{{token()}}{% for r in rows %}<fieldset class="card p-3" hidden><p class="fw-bold">{{loop.index}}. {{r.text}}</p>{% for k in 'abcd' %}<label class="opt"><input type="radio" name="q{{r.id}}" value="{{k}}"> {{k|upper}}. {{r[k]}}</label>{% endfor %}</fieldset>{% endfor %}</form>
+<div class="my-3"><button id="prev" class="btn btn-outline-primary">Previous</button> <button id="next" class="btn btn-outline-primary">Next</button> <button id="send" class="btn btn-primary">Submit quiz</button></div><div id="nums" class="d-flex flex-wrap gap-1"></div>
+<script>
+const Q=[...document.querySelectorAll('fieldset')],K='quiz{{aid}}';let i=0,end=Date.now()+{{left}}*1000,sent=false;
+JSON.parse(sessionStorage.getItem(K)||'[]').forEach(v=>{const x=document.querySelector(`[value="${v[1]}"][name="${v[0]}"]`);if(x)x.checked=true});
+const B=Q.map((_,n)=>{const b=document.createElement('button');b.textContent=n+1;b.onclick=()=>show(n);nums.append(b);return b});
+function show(n){i=n;Q.forEach((e,k)=>{e.hidden=k!=n;B[k].className='btn btn-sm '+(k==n?'btn-primary':e.querySelector(':checked')?'btn-success':'btn-light border')});
+const done=Q.filter(e=>e.querySelector(':checked')).length;prog.textContent=`Question ${n+1} of ${Q.length}, ${done} answered`;bar.style.width=done/Q.length*100+'%';prev.disabled=!n;next.disabled=n==Q.length-1}
+function submit(){if(sent)return;sent=true;send.disabled=true;send.textContent='Submitting…';f.submit()}
+f.onchange=()=>{sessionStorage.setItem(K,JSON.stringify([...new FormData(f)].filter(v=>v[0]!='csrf')));show(i)};
+prev.onclick=()=>show(i-1);next.onclick=()=>show(i+1);send.onclick=()=>confirm('Submit your answers? You cannot change them afterwards.')&&submit();
+function tick(){const t=Math.max(0,Math.round((end-Date.now())/1000));clock.textContent=`Time left ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;if(!t)submit()}
+show(0);tick();setInterval(tick,1000)
+</script>{% endblock %}

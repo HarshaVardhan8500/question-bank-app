@@ -1,0 +1,1 @@
+<div class="table-responsive card"><table class="table mb-0"><tr><th>Student<th>Subject<th>Unit<th>Level<th>Score<th></tr>{% for r in (rows if rows is defined else recent) %}<tr><td>{{r.username}}<td>{{r.subject}}<td>{{r.unit}}<td>{{r.level}}<td>{{r.percent}}%<td><a href="/result/{{r.id}}">Review</a>{% else %}<tr><td colspan="6">No quizzes submitted yet.{% endfor %}</table></div>

@@ -148,11 +148,13 @@ def manage():
                 run("INSERT INTO units(subject_id,number) VALUES(?,?)", f["id"], int(f["number"]))
             elif f["what"] == "pass" and 0 <= int(f["value"]) <= 100:
                 run("UPDATE settings SET pass_percent=?", int(f["value"]))
+            elif f["what"] == "time" and 10 <= int(f["value"]) <= 600:
+                run("UPDATE settings SET seconds=?", int(f["value"]))
             else: raise ValueError
             flash("Saved.")
         except (ValueError, sqlite3.IntegrityError): flash("Invalid or duplicate value.")
         return redirect(url_for("manage"))
-    return page("manage.html", subjects=q("SELECT * FROM subjects"), units=units(),
+    return page("manage.html", subjects=q("SELECT * FROM subjects"), units=units(), seconds=one("SELECT seconds FROM settings")[0],
                 passing=one("SELECT pass_percent FROM settings")[0])
 
 @app.post("/quiz")
@@ -169,7 +171,7 @@ def generate():
       unit["id"], level, level, session["uid"])
     if len(rows) < n:
         flash(f"Only {len(rows)} matching questions are available. Choose fewer or change difficulty."); return redirect(url_for("home"))
-    aid = run("INSERT INTO quiz_attempts(user_id,subject,unit,level,total,started) VALUES(?,?,?,?,?,?)",
+    aid = run("INSERT INTO quiz_attempts(user_id,subject,unit,level,total,started,seconds) VALUES(?,?,?,?,?,?,(SELECT seconds FROM settings))",
               session["uid"], unit["name"], unit["number"], level, n, time.time())
     for r in random.sample(rows[:n], n):   # keep a copy so later edits don't change old results
         run("INSERT INTO quiz_questions(attempt_id,question_id,text,a,b,c,d,answer,explanation) VALUES(?,?,?,?,?,?,?,?,?)",
@@ -188,7 +190,7 @@ def quiz(aid):
     a = mine(aid)
     if a["submitted"]: return redirect(url_for("result", aid=aid))
     rows = q("SELECT id,text,a,b,c,d,answer FROM quiz_questions WHERE attempt_id=? ORDER BY id", aid)
-    left = a["total"] * 60 - (time.time() - a["started"])   # 1 minute per question
+    left = a["total"] * a["seconds"] - (time.time() - a["started"])   # 1 minute per question
     if request.method == "POST":
         right = skipped = 0
         for r in rows:
@@ -199,7 +201,7 @@ def quiz(aid):
         pct = round(100 * right / a["total"], 2)
         passed = pct >= one("SELECT pass_percent FROM settings")[0]
         run("UPDATE quiz_attempts SET submitted=?,correct=?,skipped=?,percent=?,passed=? WHERE id=?",
-            min(time.time(), a["started"] + a["total"] * 60), right, skipped, pct, passed, aid)
+            min(time.time(), a["started"] + a["total"] * a["seconds"]), right, skipped, pct, passed, aid)
         return redirect(url_for("result", aid=aid))
     safe = [{k: r[k] for k in ("id","text","a","b","c","d")} for r in rows]   # no answers sent
     return page("quiz.html", aid=aid, rows=safe, left=max(0, int(left)))

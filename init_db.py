@@ -39,7 +39,7 @@ def create(path):
     db = sqlite3.connect(path)
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "schema.sql")) as f:
         db.executescript(f.read())
-    db.execute("INSERT INTO settings VALUES(40)")
+    db.execute("INSERT INTO settings(pass_percent) VALUES(40)")
     for name, pw, role in [("admin","Admin@123","admin"), ("student","Student@123","student")]:
         db.execute("INSERT INTO users(username,password,role) VALUES(?,?,?)", (name, h(pw), role))
     for subject, block in DATA.items():
